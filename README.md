@@ -75,7 +75,7 @@ Le dépôt contient deux dossiers principaux :
 
 ### 3. Démarrage du Backend
 1.  Naviguez dans le dossier `ebank-backend`.
-2.  Vérifiez le fichier `src/main/resources/application.properties` pour confirmer vos identifiants MySQL (user/password).
+2.  Copiez `.env.example` en `.env`, puis renseignez `JWT_SECRET` (`openssl rand -base64 48`) et, si besoin, `DB_PASSWORD`.
 3.  Lancez l'application :
     ```bash
     ./mvnw spring-boot:run

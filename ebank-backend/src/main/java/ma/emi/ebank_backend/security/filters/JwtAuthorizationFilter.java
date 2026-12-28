@@ -2,7 +2,6 @@ package ma.emi.ebank_backend.security.filters;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.security.Keys;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -21,9 +20,11 @@ import java.util.List;
 
 public class JwtAuthorizationFilter extends OncePerRequestFilter {
 
-    // ATTENTION : Cette clé doit être la MÊME que celle utilisée pour créer le token (dans le Controller plus bas)
-    // Elle doit faire au moins 256 bits (32 caractères)
-    public static final String SECRET = "ma_cle_secrete_tres_longue_pour_la_securite_ebank_projet_2025";
+    private final SecretKey secretKey;
+
+    public JwtAuthorizationFilter(SecretKey secretKey) {
+        this.secretKey = secretKey;
+    }
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
@@ -45,7 +46,6 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
 
         // 4. On valide et décode le token
         try {
-            SecretKey secretKey = Keys.hmacShaKeyFor(SECRET.getBytes());
             String token = jwt.substring(7); // On enlève "Bearer "
 
             Claims claims = Jwts.parserBuilder()

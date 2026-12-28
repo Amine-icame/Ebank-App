@@ -1,12 +1,10 @@
 package ma.emi.ebank_backend.web;
 
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.security.Keys;
 import lombok.AllArgsConstructor;
 import ma.emi.ebank_backend.dtos.CustomerDTO;
 import ma.emi.ebank_backend.dtos.RegistrationDTO;
 import ma.emi.ebank_backend.security.entities.AppUser;
-import ma.emi.ebank_backend.security.filters.JwtAuthorizationFilter;
 import ma.emi.ebank_backend.security.repositories.AppUserRepository;
 import ma.emi.ebank_backend.security.service.AccountService;
 import ma.emi.ebank_backend.security.service.AccountServiceImpl;
@@ -36,6 +34,7 @@ public class SecurityController {
     private AccountService accountService;
     private BankAccountService bankAccountService;
     private AppUserRepository appUserRepository;
+    private SecretKey jwtKey;
 
     @PostMapping("/login")
     public Map<String, String> login(@RequestParam String username, @RequestParam String password){
@@ -50,14 +49,12 @@ public class SecurityController {
                 .map(GrantedAuthority::getAuthority)
                 .collect(Collectors.toList());
 
-        SecretKey secretKey = Keys.hmacShaKeyFor(JwtAuthorizationFilter.SECRET.getBytes());
-
         String jwtAccessToken = Jwts.builder()
                 .setSubject(username)
                 .setIssuedAt(Date.from(now))
                 .setExpiration(Date.from(now.plus(60, ChronoUnit.MINUTES)))
                 .claim("roles", roles) // On passe la liste directement
-                .signWith(secretKey)
+                .signWith(jwtKey)
                 .compact();
 
         Map<String, String> idToken = new HashMap<>();
